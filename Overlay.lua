@@ -37,9 +37,11 @@ function CDMButtonAurasOverlayMixin:Update()
         return
     end
 
+    local currentTime = GetTime()
     local unit = self.viewerItem.auraDataUnit
     local auraInstanceID = self.viewerItem.auraInstanceID
-
+    local totemData = self.viewerItem.totemData
+    
     if unit and auraInstanceID then
         local duration = C_UnitAuras.GetAuraDuration(unit, auraInstanceID)
         if duration then
@@ -57,6 +59,16 @@ function CDMButtonAurasOverlayMixin:Update()
         else
             self.Glow:SetVertexColor(1, 0, 0, 0.5)
         end
+        self.Glow:Show()
+
+        self:Show()
+    elseif totemData and totemData.expirationTime and currentTime <= totemData.expirationTime then
+        local remainingDuration = totemData.expirationTime - currentTime
+
+        self.Cooldown:SetCooldown(currentTime, remainingDuration)
+        self.Cooldown:Show()
+
+        self.Glow:SetVertexColor(0, 0.7, 0, 0.5)
         self.Glow:Show()
 
         self:Show()
