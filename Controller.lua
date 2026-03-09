@@ -5,6 +5,27 @@ CDMButtonAurasControllerMixin = {}
 -- This is a terrific waste and should be cached
 
 local function FindActionButtonForSpellName(name)
+    if ElvUI then
+        local elvui = unpack(ElvUI)
+        local elvuiActionBars = elvui:GetModule("ActionBars")
+        if elvuiActionBars and elvuiActionBars.handledBars then
+            for barName, bar in pairs(elvuiActionBars.handledBars) do
+                if bar.buttons then
+                    for btnIndex, btn in ipairs(bar.buttons) do
+                        local action = btn._state_action or btn.action
+                        local _, actionSpellID = GetActionInfo(action)
+                        if actionSpellID then
+                            local baseSpellID = C_Spell.GetBaseSpell(actionSpellID)
+                            local actionSpellName = C_Spell.GetSpellName(baseSpellID)
+                            if name == actionSpellName then
+                                return btn
+                            end
+                        end
+                    end
+                end
+            end
+        end
+    end
     for _, actionBar in ipairs(ActionButtonUtil.ActionBarButtonNames) do
         for i = 1, NUM_ACTIONBAR_BUTTONS do
             local btn = _G[actionBar..i]
